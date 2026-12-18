@@ -49,6 +49,9 @@ final class JobOperations
      * command at that job, leaving the rest of the list untouched. Retried
      * separately, that job is reported and the others still go.
      *
+     * Newer Laravel 13 releases swallow that exception in `queue:retry` and push
+     * the job back anyway, so it is checked here first, not left to the command.
+     *
      * @param  list<string>  $uuids
      */
     public function retry(array $uuids): RetryResult
@@ -58,13 +61,15 @@ final class JobOperations
         $failed = [];
 
         foreach (array_values(array_unique($uuids)) as $uuid) {
-            if ($failer->find($uuid) === null) {
+            $job = $failer->find($uuid);
+            if ($job === null) {
                 $failed[$uuid] = __('Упавшая задача не найдена: её уже перезапустили или забыли.');
 
                 continue;
             }
 
             try {
+                $this->assertRestorable($job);
                 Artisan::call('queue:retry', ['id' => [$uuid]]);
             } catch (Throwable $e) {
                 $failed[$uuid] = $e instanceof ModelNotFoundException
@@ -80,6 +85,27 @@ final class JobOperations
         }
 
         return new RetryResult($retried, $failed);
+    }
+
+    /**
+     * @throws ModelNotFoundException when a model the job's command carries is gone
+     */
+    private function assertRestorable(object $job): void
+    {
+        $payload = json_decode((string) ($job->payload ?? ''), true);
+        $command = is_array($payload) ? ($payload['data']['command'] ?? null) : null;
+        if (! is_string($command) || ! str_starts_with($command, 'O:')) {
+            return;
+        }
+
+        try {
+            unserialize($command);
+        } catch (Throwable $e) {
+            // Anything but a missing model is for queue:retry to judge, as before.
+            if ($e instanceof ModelNotFoundException) {
+                throw $e;
+            }
+        }
     }
 
     /**
