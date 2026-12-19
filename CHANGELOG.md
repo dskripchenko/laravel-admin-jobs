@@ -8,6 +8,15 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 Entries for releases published before this file existed were reconstructed from
 the tagged commit history.
 
+## [Unreleased]
+
+### Fixed
+
+- Retrying a failed job whose model has been deleted is a refusal with the
+  reason again on Laravel 13.4x: those releases catch the exception inside
+  `queue:retry` and push the job back anyway, so the check now runs before the
+  command is called (the weekly CI run had been red on Laravel 13 since 2 November).
+
 ## [1.5.1] — 2026-10-03
 
 ### Added
