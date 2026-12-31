@@ -9,6 +9,7 @@ use Dskripchenko\LaravelAdmin\Permission\ItemPermission;
 use Dskripchenko\LaravelAdmin\Plugin\AdminPlugin;
 use Dskripchenko\LaravelAdminJobs\Resources\FailedJobResource;
 use Dskripchenko\LaravelAdminJobs\Resources\JobBatchResource;
+use Dskripchenko\LaravelAdminJobs\Status\FailedJobsStatusIndicator;
 use Dskripchenko\LaravelAdminJobs\Widgets\QueueDepthWidget;
 
 /**
@@ -49,6 +50,12 @@ final class AdminJobsPlugin implements AdminPlugin
         // whether the depth belongs on its dashboard is the host's call. It
         // adds it to a dashboard through `QueueDepthWidget::make()->queues([...])`.
         $admin->widgets([QueueDepthWidget::class]);
+
+        // A dot in the top bar when jobs have failed lately: a queue that
+        // fails quietly is found only by somebody who thinks to look.
+        if ((bool) config('admin-jobs.indicator.enabled', true)) {
+            $admin->statusIndicators([FailedJobsStatusIndicator::class]);
+        }
 
         // Source strings, not __() results: the group is registered once at
         // boot, and core translates it in the locale of each request. A name

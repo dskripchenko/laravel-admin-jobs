@@ -42,6 +42,35 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Top-bar indicator
+    |--------------------------------------------------------------------------
+    | The indicator `admin.jobs` counts the failed jobs of the last `window_hours`
+    | hours: a warning from `warning` of them, an error from `error`. The panel
+    | hides it while there are none. Only people who may open the failed-jobs
+    | screen (`admin.system.jobs.failed.view`) see it. `enabled` => false removes
+    | it.
+    */
+
+    'indicator' => [
+        'enabled' => true,
+        'window_hours' => 24,
+        'warning' => 1,
+        'error' => 10,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Shortcut in the menu of the mascot
+    |--------------------------------------------------------------------------
+    | With dskripchenko/laravel-admin-mascot installed, the pack adds "Failed
+    | jobs" to the menu that opens when a person clicks the mascot. false keeps
+    | it out. Without the mascot this does nothing.
+    */
+
+    'mascot_menu' => true,
+
+    /*
+    |--------------------------------------------------------------------------
     | Truncating the payload in the collapsed view
     |--------------------------------------------------------------------------
     | The length in characters for rendering a preview of the payload or the
