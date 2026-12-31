@@ -5,3 +5,9 @@ parameters:
     level: 5
     paths:
         - src
+    ignoreErrors:
+        # The mascot is a suggestion, not a requirement: its classes exist only where it is installed.
+        -
+            identifier: class.notFound
+            path: src/Support/MascotShortcut.php
+            reportUnmatched: false

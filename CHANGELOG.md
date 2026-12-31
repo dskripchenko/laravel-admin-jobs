@@ -10,6 +10,21 @@ the tagged commit history.
 
 ## [Unreleased]
 
+### Added
+
+- **A top-bar indicator `admin.jobs`.** It counts the failed jobs of the last
+  `admin-jobs.indicator.window_hours` hours (24 by default): a warning from
+  `indicator.warning` of them (1), an error from `indicator.error` (10). A click
+  leads to the failed jobs. Only people who hold
+  `admin.system.jobs.failed.view` see it: everybody else is told `ok`, and the
+  pack runs no query for them. `indicator.enabled` => false removes it. Frontend
+  plugins and the mascot hear it as `status:change` (core 1.85).
+- **A shortcut in the menu of the mascot.** With
+  `dskripchenko/laravel-admin-mascot` installed, the pack adds "Failed jobs" to
+  its menu, for the people who hold `admin.system.jobs.failed.view`.
+  `admin-jobs.mascot_menu` => false keeps it out. The mascot is a `suggest` in
+  `composer.json`, not a requirement: without it nothing happens.
+
 ### Fixed
 
 - Retrying a failed job whose model has been deleted is a refusal with the

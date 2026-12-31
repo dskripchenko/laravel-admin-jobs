@@ -6,6 +6,7 @@ namespace Dskripchenko\LaravelAdminJobs;
 
 use Dskripchenko\LaravelAdmin\Plugin\Concerns\RegistersAdminPlugin;
 use Dskripchenko\LaravelAdminJobs\Services\JobOperations;
+use Dskripchenko\LaravelAdminJobs\Support\MascotShortcut;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -38,5 +39,7 @@ final class AdminJobsServiceProvider extends ServiceProvider
         ], 'admin-jobs-config');
 
         $this->loadRoutesFrom(__DIR__.'/../routes/admin-jobs.php');
+
+        MascotShortcut::register();
     }
 }
