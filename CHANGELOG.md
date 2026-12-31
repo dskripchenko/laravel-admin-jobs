@@ -10,6 +10,8 @@ the tagged commit history.
 
 ## [Unreleased]
 
+## [1.6.0] — 2026-12-31
+
 ### Added
 
 - **A top-bar indicator `admin.jobs`.** It counts the failed jobs of the last
