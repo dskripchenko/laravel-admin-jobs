@@ -6,7 +6,11 @@ namespace Dskripchenko\LaravelAdminJobs;
 
 use Dskripchenko\LaravelAdmin\Admin;
 use Dskripchenko\LaravelAdmin\Permission\ItemPermission;
+use Dskripchenko\LaravelAdmin\Permission\Middleware\AdminAccess;
 use Dskripchenko\LaravelAdmin\Plugin\AdminPlugin;
+use Dskripchenko\LaravelAdmin\Plugin\ProvidesApi;
+use Dskripchenko\LaravelAdminJobs\Http\Controllers\FailedJobController;
+use Dskripchenko\LaravelAdminJobs\Http\Controllers\JobBatchController;
 use Dskripchenko\LaravelAdminJobs\Resources\FailedJobResource;
 use Dskripchenko\LaravelAdminJobs\Resources\JobBatchResource;
 use Dskripchenko\LaravelAdminJobs\Status\FailedJobsStatusIndicator;
@@ -19,8 +23,12 @@ use Dskripchenko\LaravelAdminJobs\Widgets\QueueDepthWidget;
  * A host project wires it in through
  * `Admin::plugins([AdminJobsPlugin::class])` or puts it into `plugins[]` of
  * `config/admin.php`.
+ *
+ * The retry, forget and cancel calls are controllers of the panel's API
+ * (`jobs_failed` and `jobs_batches`), so they sit behind the panel's sign-in
+ * and appear in its OpenAPI document.
  */
-final class AdminJobsPlugin implements AdminPlugin
+final class AdminJobsPlugin implements AdminPlugin, ProvidesApi
 {
     public function name(): string
     {
@@ -37,6 +45,40 @@ final class AdminJobsPlugin implements AdminPlugin
     public function register(): void
     {
         // A no-op — the service bindings are registered by the service provider.
+    }
+
+    /**
+     * `/api/admin/jobs_failed/{retry,forget,retryBatch,forgetBatch}` and
+     * `/api/admin/jobs_batches/{cancel,retryFailed}`, each behind the
+     * permission of its kind.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public function apiControllers(): array
+    {
+        $guard = static fn (string $permission): array => [
+            'method' => ['post'],
+            'middleware' => [AdminAccess::class.':'.$permission],
+        ];
+
+        return [
+            'jobs_failed' => [
+                'controller' => FailedJobController::class,
+                'actions' => [
+                    'retry' => $guard('admin.system.jobs.failed.retry'),
+                    'forget' => $guard('admin.system.jobs.failed.forget'),
+                    'retryBatch' => $guard('admin.system.jobs.failed.retry'),
+                    'forgetBatch' => $guard('admin.system.jobs.failed.forget'),
+                ],
+            ],
+            'jobs_batches' => [
+                'controller' => JobBatchController::class,
+                'actions' => [
+                    'cancel' => $guard('admin.system.jobs.batches.manage'),
+                    'retryFailed' => $guard('admin.system.jobs.batches.manage'),
+                ],
+            ],
+        ];
     }
 
     public function boot(Admin $admin): void

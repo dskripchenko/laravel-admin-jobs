@@ -38,8 +38,6 @@ final class AdminJobsServiceProvider extends ServiceProvider
             __DIR__.'/../config/admin-jobs.php' => config_path('admin-jobs.php'),
         ], 'admin-jobs-config');
 
-        $this->loadRoutesFrom(__DIR__.'/../routes/admin-jobs.php');
-
         MascotShortcut::register();
     }
 }

@@ -10,6 +10,29 @@ the tagged commit history.
 
 ## [Unreleased]
 
+## [1.7.0] - 2027-01-01
+
+### Changed
+
+- **The retry, forget and cancel calls are controllers of the panel's API.**
+  The pack mounted six routes of its own under `/api/admin/system/jobs/...`,
+  outside the panel's API module: they were missing from its OpenAPI document and
+  took their sign-in from a middleware of the pack. It now hands the panel two
+  controllers through `ProvidesApi` (core 1.85), each action behind its
+  permission: `jobs_failed` (`retry`, `forget`, `retryBatch`, `forgetBatch`) and
+  `jobs_batches` (`cancel`, `retryFailed`). They sit behind the panel's sign-in and are
+  described in its document, and `api:lint` checks them. The buttons of the
+  panel did not use these routes (they go through the resources), so the panel
+  looks the same.
+
+### Removed
+
+- **The routes `POST /api/admin/system/jobs/failed/{retry,forget,retry-batch,forget-batch}`
+  and `POST /api/admin/system/jobs/batches/{cancel,retry-failed}`.** A script that
+  called them now calls `POST /api/admin/jobs_failed/{retry,forget,retryBatch,forgetBatch}`
+  and `POST /api/admin/jobs_batches/{cancel,retryFailed}` with the same body.
+  The permissions are the same.
+
 ## [1.6.0] — 2026-12-31
 
 ### Added
