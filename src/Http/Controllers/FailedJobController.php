@@ -10,11 +10,11 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * The custom routes for retrying and forgetting failed jobs.
+ * Retrying and forgetting failed jobs: the `jobs_failed` controller of the
+ * panel's API.
  *
- * The endpoints are registered in AdminJobsServiceProvider::boot() and are
- * covered by the `AdminAccess::class.':admin.system.jobs.failed.{action}'`
- * middleware.
+ * AdminJobsPlugin::apiControllers() serves it and puts each action behind the
+ * `admin.system.jobs.failed.retry` or `.forget` permission.
  */
 final class FailedJobController extends ApiController
 {
@@ -24,12 +24,14 @@ final class FailedJobController extends ApiController
      * @input string $uuid The failed job's UUID.
      *
      * @output object $payload
-     * @output bool $payload.success
+     * @output boolean $payload.success
      * @output string $payload.reason Why the job could not be retried (null when it was).
      *
      * @security AdminSession
      *
      * @response 200 {SuccessResponse}
+     * @response 403 {ForbiddenErrorResponse} The person lacks the permission of the action
+     * @response 422 {ValidationErrorResponse}
      */
     public function retry(Request $request): JsonResponse
     {
@@ -40,14 +42,16 @@ final class FailedJobController extends ApiController
     }
 
     /**
-     * @input string $uuid
+     * @input string $uuid The failed job's UUID.
      *
      * @output object $payload
-     * @output bool $payload.deleted
+     * @output boolean $payload.deleted Whether a failed job with that UUID was there.
      *
      * @security AdminSession
      *
      * @response 200 {SuccessResponse}
+     * @response 403 {ForbiddenErrorResponse} The person lacks the permission of the action
+     * @response 422 {ValidationErrorResponse}
      */
     public function forget(Request $request): JsonResponse
     {
@@ -58,15 +62,17 @@ final class FailedJobController extends ApiController
     }
 
     /**
-     * @input array $uuids
+     * @input array $uuids The failed jobs' UUIDs, at least one.
      *
      * @output object $payload
-     * @output int $payload.count The jobs pushed back onto their queues.
+     * @output integer $payload.count The jobs pushed back onto their queues.
      * @output object $payload.failed The ones that could not be: uuid => reason.
      *
      * @security AdminSession
      *
      * @response 200 {SuccessResponse}
+     * @response 403 {ForbiddenErrorResponse} The person lacks the permission of the action
+     * @response 422 {ValidationErrorResponse}
      */
     public function retryBatch(Request $request): JsonResponse
     {
@@ -80,14 +86,16 @@ final class FailedJobController extends ApiController
     }
 
     /**
-     * @input array $uuids
+     * @input array $uuids The failed jobs' UUIDs, at least one.
      *
      * @output object $payload
-     * @output int $payload.count
+     * @output integer $payload.count The jobs forgotten.
      *
      * @security AdminSession
      *
      * @response 200 {SuccessResponse}
+     * @response 403 {ForbiddenErrorResponse} The person lacks the permission of the action
+     * @response 422 {ValidationErrorResponse}
      */
     public function forgetBatch(Request $request): JsonResponse
     {

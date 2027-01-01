@@ -32,6 +32,24 @@ failures" while its failed jobs wait for a retry (Laravel stamps
 `finished_at` only when the last job succeeds), and "finished" once they
 have been retried successfully.
 
+## API
+
+The pack adds two controllers to the panel's API. They are behind the panel's
+sign-in and appear in its OpenAPI document (`/api/doc`), each action checked
+against its permission. Every call is a `POST` with a JSON body.
+
+| Call | Body | Permission |
+|---|---|---|
+| `/api/admin/jobs_failed/retry` | `uuid` | `admin.system.jobs.failed.retry` |
+| `/api/admin/jobs_failed/retryBatch` | `uuids` | `admin.system.jobs.failed.retry` |
+| `/api/admin/jobs_failed/forget` | `uuid` | `admin.system.jobs.failed.forget` |
+| `/api/admin/jobs_failed/forgetBatch` | `uuids` | `admin.system.jobs.failed.forget` |
+| `/api/admin/jobs_batches/cancel` | `id` | `admin.system.jobs.batches.manage` |
+| `/api/admin/jobs_batches/retryFailed` | `id` | `admin.system.jobs.batches.manage` |
+
+Before 1.7.0 the same calls lived under `/api/admin/system/jobs/...`; those
+URLs are gone.
+
 Configure visible queues / connections:
 
 ```php

@@ -160,12 +160,12 @@ final class ResourceActionsTest extends TestCase
         $orphan = (string) DB::table('failed_jobs')->where('id', $this->orphanedJob())->value('uuid');
         $good = (string) DB::table('failed_jobs')->where('id', $this->failedJob())->value('uuid');
 
-        $this->postJson('/api/admin/system/jobs/failed/retry-batch', ['uuids' => [$orphan, $good]])
+        $this->postJson('/api/admin/jobs_failed/retryBatch', ['uuids' => [$orphan, $good]])
             ->assertOk()
             ->assertJsonPath('payload.count', 1)
             ->assertJsonPath('payload.failed.'.$orphan, 'The job\'s model no longer exists ('.Invoice::class.').');
         // laravel-api lifts a `success` key of the payload to the envelope.
-        $this->postJson('/api/admin/system/jobs/failed/retry', ['uuid' => $orphan])
+        $this->postJson('/api/admin/jobs_failed/retry', ['uuid' => $orphan])
             ->assertJsonPath('success', false)
             ->assertJsonPath('payload.reason', 'The job\'s model no longer exists ('.Invoice::class.').');
     }
